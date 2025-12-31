@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Fer ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  height:100vh;
+  background: radial-gradient(circle, #250000, #000);
+  font-family: 'Bebas Neue', Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  overflow:hidden;
+}
+
+#contenedor{
+  text-align:center;
+  max-width:80%;
+  z-index:2;
+  opacity:1;
+  transform:scale(1);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.fade-out{
+  opacity:0;
+  transform:scale(0.95);
+}
+
+.fade-in{
+  opacity:1;
+  transform:scale(1);
+}
+
+#texto{
+  font-size:2.3rem;
+  line-height:1.6;
+  margin-bottom:40px;
+  letter-spacing:1px;
+}
+
+button{
+  padding:14px 32px;
+  font-size:1.1rem;
+  background:black;
+  color:white;
+  border:2px solid red;
+  cursor:pointer;
+  letter-spacing:1px;
+}
+
+button:hover{
+  background:red;
+}
+
+/* Puntitos Upside Down */
+.punto{
+  position:absolute;
+  width:3px;
+  height:3px;
+  background:white;
+  border-radius:50%;
+  opacity:0.7;
+  animation:flotar 8s linear infinite;
+}
+
+@keyframes flotar{
+  from{transform:translateY(110vh);}
+  to{transform:translateY(-10vh);}
+}
+
+/* Corazones finales */
+.heart{
+  position:absolute;
+  font-size:20px;
+  animation:subir 6s linear infinite;
+}
+
+@keyframes subir{
+  from{transform:translateY(100vh);opacity:1;}
+  to{transform:translateY(-10vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO LOCAL -->
+<audio id="audio" loop>
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<div id="contenedor" class="fade-in">
+  <div id="texto"></div>
+  <button id="boton">Si lo presionas no habrá vuelta atrás</button>
+</div>
+
+<script>
+const mensajes = [
+  "Desde que apareciste en mi vida, todo se siente diferente...",
+  "Bueno mi amor, sé que es fin de año y que tengo que trabajar, pero espero que en el futuro podamos estar juntitos en cada festividad y en cada momento. Voy a luchar por eso. Y este 31 de diciembre te quería preguntar…",
+  "¿Quieres ver el episodio final de Stranger Things conmigo?\n\nPorque no es la serie ni la película… siempre será verla contigo y estar juntos.\n\nTe amo mi amor ❤️"
+];
+
+let paso = 0;
+let escribiendo = false;
+let intervalo = null;
+
+const texto = document.getElementById("texto");
+const boton = document.getElementById("boton");
+const contenedor = document.getElementById("contenedor");
+const audio = document.getElementById("audio");
+
+audio.volume = 0.25;
+
+function escribir(frase){
+  clearInterval(intervalo);
+  escribiendo = true;
+  boton.disabled = true;
+  texto.innerHTML = "";
+
+  let i = 0;
+  intervalo = setInterval(()=>{
+    texto.innerHTML += frase[i] === "\n" ? "<br>" : frase[i];
+    i++;
+    if(i >= frase.length){
+      clearInterval(intervalo);
+      escribiendo = false;
+      boton.disabled = false;
+    }
+  }, 40);
+}
+
+boton.addEventListener("click", () => {
+  if(escribiendo) return;
+
+  audio.play();
+
+  contenedor.classList.add("fade-out");
+
+  setTimeout(()=>{
+    paso++;
+    limpiarPuntos();
+
+    if(paso < mensajes.length){
+      escribir(mensajes[paso]);
+
+      if(paso <= 1){
+        crearPuntos();
+      }
+
+      if(paso === mensajes.length - 1){
+        boton.style.display = "none";
+        corazones();
+      }
+    }
+
+    contenedor.classList.remove("fade-out");
+    contenedor.classList.add("fade-in");
+
+  }, 900);
+});
+
+escribir(mensajes[0]);
+crearPuntos();
+
+function crearPuntos(){
+  for(let i=0;i<45;i++){
+    const p = document.createElement("div");
+    p.className = "punto";
+    p.style.left = Math.random()*100+"vw";
+    p.style.animationDuration = (5+Math.random()*5)+"s";
+    document.body.appendChild(p);
+  }
+}
+
+function limpiarPuntos(){
+  document.querySelectorAll(".punto").forEach(p=>p.remove());
+}
+
+function corazones(){
+  for(let i=0;i<30;i++){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "❤️";
+    h.style.left = Math.random()*100+"vw";
+    h.style.animationDuration = (4+Math.random()*3)+"s";
+    document.body.appendChild(h);
+  }
+}
+</script>
+
+</body>
+</html>
